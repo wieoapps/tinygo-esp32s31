@@ -1,0 +1,14 @@
+# Build output and the overlay TINYGOROOT (build.sh).
+/out/
+# Other projects' files fetched by tools/fetchblobs.sh: Espressif's
+# binary blobs, ESP-IDF, esp-hal, esp-pacs, TinyGo. Never committed.
+/ext/
+*.a
+# Generated from the SVD by tools/gendevice.sh (12 MB).
+/overlay/src/device/esp/esp32s31.go
+# Images and ELFs.
+*.bin
+*.elf
+.env
+.idea/
+.DS_Store

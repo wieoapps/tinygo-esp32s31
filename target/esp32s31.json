@@ -1,0 +1,16 @@
+{
+	"inherits": ["riscv"],
+	"llvm-target": "riscv32-unknown-none",
+	"cpu": "generic-rv32",
+	"features": "+32bit,+a,+c,+f,+m,+zaamo,+zalrsc,+zicsr,+zifencei,+zmmul,-relax",
+	"target-abi": "ilp32f",
+	"build-tags": ["tinygo.riscv32", "esp32s31", "esp", "tinygo.riscv.hardfloat"],
+	"scheduler": "tasks",
+	"serial": "none",
+	"default-stack-size": 8192,
+	"arch": "rv32imafc_zicsr_zifencei",
+	"cflags": ["-mabi=ilp32f"],
+	"ldflags": ["-melf32lriscv", "-mllvm", "-enable-machine-outliner=never"],
+	"linkerscript": "targets/esp32s31.ld",
+	"extra-files": ["targets/esp32s31-start.S"]
+}

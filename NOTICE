@@ -1,0 +1,113 @@
+tinygo-esp32s31
+Copyright (c) 2026, Wieo AB. BSD 3-Clause (LICENSE).
+Every source file carries its copyright and SPDX licence lines; those
+derived from the projects below name them too.
+
+This repository also contains, or is based in part on, other projects'
+work. Their terms follow.
+
+1. TinyGo (https://github.com/tinygo-org/tinygo), BSD 3-Clause,
+   Copyright (c) 2018-2026 The TinyGo Authors (full text below).
+   - Copied from TinyGo 0.45.0, with the changes their headers describe:
+     overlay/src/internal/task/task_stack_tinygoriscv.go,
+     overlay/src/internal/task/task_stack_tinygoriscv.S,
+     overlay/src/internal/task/task_stack_tinygoriscv_regs.go,
+     overlay/src/internal/task/task_stack_tinygoriscv_hardfloat.go,
+     overlay/src/runtime/interrupt/interrupt_tinygoriscv.go,
+     overlay/src/runtime/stdio.go.
+   - Modelled on TinyGo's ESP32-C6 support:
+     overlay/src/runtime/runtime_esp32s31.go,
+     overlay/src/machine/machine_esp32s31.go, target/.
+
+2. esp-hal (https://github.com/esp-rs/esp-hal), MIT OR Apache-2.0,
+   Copyright 2021 esp-rs (Espressif Systems and the esp-rs
+   contributors). Register sequences ported from its ESP32-S31 support
+   (PSRAM, PMU, radio and PHY clocks, the radio adapter's behaviour):
+   overlay/src/runtime/psram_esp32s31.go, overlay/src/runtime/pmu_esp32s31.go,
+   radio/clocks.go, radio/phy.go, radio/osi.go, radio/btosi.go,
+   radio/coexosi.go, radio/wifitab.go.
+
+3. ESP-IDF (https://github.com/espressif/esp-idf), Apache-2.0,
+   Copyright Espressif Systems (Shanghai) CO LTD. Struct layouts the
+   blobs are compiled against (esp_bt.h, esp_wifi.h, the coexistence
+   adapter header, as also published in esp-wifi-sys), register
+   addresses and start-up sequences, copied or followed in radio/ and
+   overlay/src/runtime/. The generated
+   overlay/src/device/esp/esp32s31.go (not in git) comes from
+   Espressif's SVD (Apache-2.0) via esp-pacs and carries its licence.
+
+4. Ported to Go from ESP-IDF, in this repository and compiled into
+   firmware built with tools/radiobuild.sh:
+   - radio/regulatory.go: the Wi-Fi regulatory tables of
+     components/esp_wifi/regulatory/esp_wifi_regulatory.c, Apache-2.0,
+     Copyright 2025-2026 Espressif Systems (Shanghai) CO LTD.
+   - radio/tinycrypt: the parts of ESP-IDF's copy of TinyCrypt
+     (components/bt/common/tinycrypt) the Bluetooth controller uses:
+     TinyCrypt, BSD 3-Clause, Copyright (c) 2017 Intel Corporation;
+     micro-ecc, BSD 2-Clause, Copyright (c) 2014 Kenneth MacKay;
+     Espressif's changes, Apache-2.0. Their licence texts are in
+     radio/tinycrypt/LICENSE.tinycrypt.
+   The test vectors in radio/tinycrypt/testdata are from NIST's
+   Cryptographic Algorithm Validation Program (US government work).
+
+Not in this repository's source, fetched by tools/fetchblobs.sh and
+linked into firmware built with tools/radiobuild.sh (a copy, with each
+project's licence and notices, is attached to each release as
+tinygo-esp32s31-ext-vX.Y.Z.tar.gz):
+
+5. Espressif's radio libraries, Apache-2.0, Copyright Espressif
+   Systems (Shanghai) CO LTD: esp32-wifi-lib, esp-phy-lib, esp-coex-lib
+   and esp32s31-bt-lib. The Bluetooth controller libraries include code
+   derived from Apache Mynewt NimBLE and the Zephyr Project; their
+   NOTICE file (ext/esp32s31-bt-lib/NOTICE) must ship with firmware
+   that contains them, with the Apache License 2.0. esp32s31-bt-lib's
+   LICENSE came in a commit after the pinned one; tools/fetchblobs.sh
+   fetches it into ext/esp32s31-bt-lib-license.
+
+6. libwpa_supplicant.a from esp-wifi-sys
+   (https://github.com/esp-rs/esp-wifi-sys), built from ESP-IDF's
+   wpa_supplicant component: ESP-IDF's code is Apache-2.0, the
+   wpa_supplicant/hostap code in it BSD (Copyright (c) Jouni Malinen and
+   contributors); esp-wifi-sys itself is MIT OR Apache-2.0.
+
+Firmware you distribute that contains items 4 to 6 must carry their
+licences and notices. Fetched for the host tests only, not linked:
+ESP-IDF's Wi-Fi headers, regulatory tables and tinycrypt (C), which the
+tests compare the Go ports with.
+
+--- TinyGo's licence ---
+
+Copyright (c) 2018-2026 The TinyGo Authors. All rights reserved.
+
+TinyGo includes portions of the Go standard library.
+Copyright 2009 The Go Authors. All rights reserved.
+See https://github.com/golang/go/blob/master/LICENSE for license information.
+
+TinyGo includes portions of LLVM, which is under the Apache License v2.0 with
+LLVM Exceptions. See https://llvm.org/LICENSE.txt for license information.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

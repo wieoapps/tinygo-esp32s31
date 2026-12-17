@@ -1,0 +1,11 @@
+Test vectors for package tinycrypt (vectors_test.go). From NIST's
+Cryptographic Algorithm Validation Program (csrc.nist.gov, CAVP), cut to
+what the package does; the records themselves are unchanged.
+
+  SHA256ShortMsg.rsp, SHA256Monte.rsp   shabytetestvectors.zip (whole)
+  SHA256LongMsg.rsp                     shabytetestvectors.zip, messages up to 2000 bytes
+  ECB{GFSbox,KeySbox,VarKey,VarTxt}128.rsp  KAT_AES.zip, [ENCRYPT] only
+  CMACGenAES128.rsp                     cmactestvectors.zip, messages up to 2000 bytes
+  HMAC-SHA256.rsp                       hmactestvectors.zip HMAC.rsp, [L=32] (SHA-256) only
+  KAS_ECC_CDH_PrimitiveTest.txt         ecccdhtestvectors.zip, [P-192] and [P-256]
+  PKV.rsp                               186-3ecdsatestvectors.zip, [P-192] and [P-256]

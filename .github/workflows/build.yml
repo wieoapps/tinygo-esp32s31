@@ -1,0 +1,85 @@
+# Copyright (c) 2026, Wieo AB
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Builds every example and runs the tests that need no hardware.
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+
+      - name: Install TinyGo 0.45 and QEMU
+        run: |
+          curl -fsSL -o /tmp/tinygo.deb https://github.com/tinygo-org/tinygo/releases/download/v0.45.0/tinygo_0.45.0_amd64.deb
+          sudo dpkg -i /tmp/tinygo.deb
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-misc
+          tinygo version
+          qemu-system-riscv32 --version
+
+      - name: Cache fetched blobs and sources
+        uses: actions/cache@v4
+        with:
+          path: ext
+          key: ext-${{ hashFiles('tools/fetchblobs.sh') }}
+
+      - name: Fetch blobs and sources
+        run: tools/fetchblobs.sh
+
+      - name: gofmt
+        run: |
+          out=$(gofmt -l $(git ls-files '*.go'))
+          if [ -n "$out" ]; then echo "not gofmt'ed:"; echo "$out"; exit 1; fi
+
+      - name: go vet and go test (host packages)
+        run: |
+          go vet ./ring ./flash ./tools/... ./radio/...
+          go test ./ring ./flash ./radio/...
+
+      - name: The Go ports against ESP-IDF's C (clang)
+        run: |
+          mkdir -p out
+          go test -count=1 -v -run 'TestAB|TestRegulatoryAgainstC' ./radio/... | tee out/ab.txt
+          grep -q 'lines equal' out/ab.txt
+          grep -q 'regdomain_table: 552 bytes' out/ab.txt
+
+      - name: Build the examples
+        run: |
+          ./build.sh examples/hello out/hello
+          TARGET=esp32s31-xip ./build.sh examples/hello out/hello-xip
+          S31_FLASH_MB=32 ./build.sh examples/psram out/psram
+          tools/radiobuild.sh examples/wifiscan out/wifiscan
+          S31_LDFLAGS="-X 'main.ssid=example' -X 'main.pass=example-pass'" \
+            tools/radiobuild.sh examples/wifijoin out/wifijoin
+          S31_LDFLAGS="-X main.speaker=00:11:22:33:44:55" \
+            tools/radiobuild.sh examples/btspeaker out/btspeaker
+          tools/radiobuild.sh examples/cryptobench out/cryptobench
+          S31_BT=0 S31_LDFLAGS="-X 'main.ssid=example' -X 'main.pass=example-pass'" \
+            tools/radiobuild.sh examples/wifijoin out/wifijoin-nobt
+          tools/radiobuild.sh examples/flashtest out/flashtest
+
+      - name: Check the SRAM-only code
+        run: |
+          for e in hello hello-xip psram wifiscan wifijoin btspeaker cryptobench flashtest; do
+            go run ./tools/checkiram "out/$e.elf"
+          done
+          go run ./tools/checkiram out/flashtest.elf \
+            '^github.com/wieoapps/tinygo-esp32s31/flash\.(run|parkHere|do|ld|st|setEAR|readID|onStack|intsOff|intsRestore)$'
+
+      - name: Float task switch on QEMU
+        run: |
+          tests/fpuswitch.sh | tee out/fpuswitch.txt
+          grep -q 'fpuswitch: PASS' out/fpuswitch.txt

@@ -1,0 +1,4 @@
+{
+	"inherits": ["esp32s31"],
+	"linkerscript": "targets/esp32s31-xip.ld"
+}
